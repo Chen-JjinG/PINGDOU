@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>拼豆图纸生成器</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <div class="panel" id="sidebar">
+      <h2>拼豆图纸生成器</h2>
+      <label>导入图片</label>
+      <input type="file" id="fileInput" accept="image/*">
+      <div class="hint">支持 JPG/PNG/WebP；较大图片会自动缩放以适配目标网格。</div>
+
+      <label style="margin-top:12px">生成模式</label>
+      <select id="modeSelect">
+        <option value="simple">简易：直接像素化</option>
+        <option value="standard" selected>标准：调色板量化/可抖动</option>
+        <option value="advanced">高级：分板拼装/叠加边界</option>
+      </select>
+
+      <fieldset>
+        <legend>通用参数</legend>
+        <div class="row">
+          <div>
+            <label>目标列数(珠子)</label>
+            <input type="number" id="cols" value="48" min="4" max="400" step="1">
+          </div>
+          <div>
+            <label>目标行数(珠子)</label>
+            <input type="number" id="rows" value="48" min="4" max="400" step="1">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>显示格线</label>
+            <select id="gridStyle">
+              <option value="none">不显示</option>
+              <option value="thin" selected>细格线</option>
+              <option value="bold">粗格线</option>
+            </select>
+          </div>
+          <div>
+            <label>显示样式</label>
+            <select id="drawStyle">
+              <option value="circle" selected>圆珠</option>
+              <option value="square">方块</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>背景剔除</legend>
+        <label><input type="checkbox" id="bgEnable"> 启用背景剔除</label>
+        <div class="row">
+          <div>
+            <label>模式</label>
+            <select id="bgMode">
+              <option value="auto" selected>自动(四角均值)</option>
+              <option value="manual">指定颜色</option>
+            </select>
+          </div>
+          <div>
+            <label>容差</label>
+            <input type="number" id="bgTolerance" value="18" min="0" max="128">
+          </div>
+        </div>
+        <label>指定颜色</label>
+        <input type="color" id="bgColor" value="#ffffff" disabled>
+      </fieldset>
+
+      <fieldset id="group-simple" class="mode-group active">
+        <legend>简易参数</legend>
+        <label><input type="checkbox" id="simpleAverage" checked> 每格取平均色(关闭则取中心像素)</label>
+      </fieldset>
+
+      <fieldset id="group-standard" class="mode-group">
+        <legend>标准参数</legend>
+        <div class="row">
+          <div>
+            <label>颜色数量(K)</label>
+            <input type="number" id="stdK" value="16" min="2" max="64">
+          </div>
+          <div>
+            <label>抖动</label>
+            <select id="stdDither">
+              <option value="on" selected>开启</option>
+              <option value="off">关闭</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset id="group-advanced" class="mode-group">
+        <legend>高级参数</legend>
+        <div class="row">
+          <div>
+            <label>颜色数量(K)</label>
+            <input type="number" id="advK" value="16" min="2" max="64">
+          </div>
+          <div>
+            <label>抖动</label>
+            <select id="advDither">
+              <option value="on" selected>开启</option>
+              <option value="off">关闭</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>板子列数(每板珠子)</label>
+            <input type="number" id="boardCols" value="29" min="8" max="64">
+          </div>
+          <div>
+            <label>板子行数(每板珠子)</label>
+            <input type="number" id="boardRows" value="29" min="8" max="64">
+          </div>
+        </div>
+        <label><input type="checkbox" id="showBoards" checked> 叠加分板边界</label>
+      </fieldset>
+
+      <div class="toolbar">
+        <button class="btn primary" id="btnGenerate">生成图纸</button>
+        <button class="btn" id="btnDownload" disabled>下载图纸PNG</button>
+        <button class="btn" id="btnExportCSV" disabled>导出统计CSV</button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="stats-header">
+        <h2 style="margin:0">颜色统计</h2>
+        <small class="hint">按数量降序排列</small>
+      </div>
+      <div id="statsContainer">
+        <table id="statsTable">
+          <thead><tr><th>色块</th><th>RGB</th><th>数量</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="canvasWrap" class="panel">
+      <div class="stats-header">
+        <h2 style="margin:0">预览</h2>
+        <small class="hint">滚轮放大/缩小；按住 <span class="kbd">空格</span> 拖动</small>
+      </div>
+      <canvas id="patternCanvas" width="960" height="960"></canvas>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>
+
